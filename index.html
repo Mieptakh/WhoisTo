@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>valentine · bunga untukmu</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: linear-gradient(145deg, #0d0f1a 0%, #1e1b2c 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        font-family: 'Patrick Hand', cursive;
+        overflow: hidden;
+        touch-action: none;  /* anti zoom/hover */
+        position: relative;
+      }
+
+      /* sinar latar lembut */
+      body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at 50% 70%, rgba(255, 220, 240, 0.15) 0%, transparent 70%);
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* hint dengan desain lebih manis */
+      #hint {
+        position: absolute;
+        top: 12%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 245, 235, 0.2);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #ffe9e4;
+        padding: 0.8rem 2rem;
+        border-radius: 60px;
+        font-size: 1.3rem;
+        letter-spacing: 1px;
+        border: 1px solid rgba(255, 220, 200, 0.5);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        white-space: nowrap;
+        z-index: 20;
+        transition: opacity 0.4s ease, transform 0.3s ease;
+        animation: hintGlow 2.2s infinite alternate;
+        text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      }
+
+      @keyframes hintGlow {
+        0% { box-shadow: 0 8px 25px rgba(255, 160, 180, 0.3); border-color: rgba(255, 200, 190, 0.6); }
+        100% { box-shadow: 0 12px 40px rgba(255, 130, 160, 0.7); border-color: #ffc1b0; }
+      }
+
+      /* buket container – lebih proporsional, fleksibel */
+      .bouquet-container {
+        position: relative;
+        width: min(340px, 80vw);
+        height: min(440px, 70vh);
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        margin-bottom: 2vh;
+        z-index: 15;
+        filter: drop-shadow(0 20px 25px #00000050);
+        transition: transform 0.3s ease;
+      }
+
+      /* kertas pembungkus lebih lembut dan hidup */
+      .paper-wrapper {
+        position: absolute;
+        bottom: 0;
+        width: 0;
+        height: 0;
+        border-left: 110px solid transparent;
+        border-right: 110px solid transparent;
+        border-bottom: 0px solid transparent; /* biar stabil */
+        border-top: 300px solid #f9e9cf;
+        filter: drop-shadow(0 8px 12px #231b10);
+        transform-origin: bottom center;
+        border-radius: 0 0 40% 40% / 0 0 20px 20px;
+      }
+
+      .paper-wrapper::after {
+        content: '';
+        position: absolute;
+        top: -300px;
+        left: -110px;
+        width: 220px;
+        height: 80px;
+        background: linear-gradient(135deg, #fef3d8 30%, #ecdbb5 90%);
+        clip-path: polygon(0% 0%, 100% 0%, 85% 100%, 15% 100%);
+        border-radius: 0 0 40% 40%;
+        opacity: 0.6;
+      }
+
+      /* pita – lebih elegan, satin */
+      .ribbon {
+        position: absolute;
+        bottom: 130px;
+        width: 50px;
+        height: 50px;
+        background: #ff7b7b;
+        border-radius: 50% 50% 30% 30%;
+        box-shadow: 0 8px 15px #4d2f2f;
+        z-index: 18;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .ribbon::before, .ribbon::after {
+        content: '';
+        position: absolute;
+        top: 10px;
+        width: 70px;
+        height: 18px;
+        background: linear-gradient(145deg, #ff9494, #ff5f5f);
+        border-radius: 20px;
+        filter: drop-shadow(0 3px 5px #3f2222);
+      }
+      .ribbon::before { left: -50px; transform: rotate(-25deg); }
+      .ribbon::after { right: -50px; transform: rotate(25deg); }
+
+      .ribbon-center {
+        width: 30px;
+        height: 30px;
+        background: #fdc9c9;
+        border-radius: 50%;
+        box-shadow: inset 0 2px 6px white, 0 2px 5px #913e3e;
+        border: 1px solid #ffb5b5;
+      }
+
+      /* bunga – bentuk lebih mengembang */
+      .flower {
+        position: absolute;
+        width: 54px;
+        height: 54px;
+        pointer-events: none;
+        z-index: 25;
+        transition: all 0.9s cubic-bezier(0.34, 1.2, 0.5, 1);
+        will-change: transform, opacity, left, top;
+        filter: drop-shadow(0 6px 8px rgba(0,0,0,0.25));
+      }
+
+      .blossom {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        animation: gentleFloat 5s infinite alternate ease-in-out;
+      }
+
+      .petal {
+        position: absolute;
+        width: 50%;
+        height: 50%;
+        background: currentColor;
+        border-radius: 80% 20% 80% 20%;
+        opacity: 0.95;
+        box-shadow: 0 0 0 1px rgba(255,255,200,0.3);
+      }
+      .petal:nth-child(1) { top: 0; left: 25%; transform: rotate(-10deg); background: radial-gradient(circle at 30% 30%, #fff6d0, currentColor 80%); }
+      .petal:nth-child(2) { bottom: 0; left: 25%; transform: rotate(10deg); background: radial-gradient(circle at 30% 70%, #fff6d0, currentColor 80%);}
+      .petal:nth-child(3) { left: 0; top: 25%; transform: rotate(-80deg); background: radial-gradient(circle at 70% 30%, #fff6d0, currentColor 80%);}
+      .petal:nth-child(4) { right: 0; top: 25%; transform: rotate(80deg); background: radial-gradient(circle at 30% 30%, #fff6d0, currentColor 80%);}
+      
+      .flower-center {
+        position: absolute;
+        width: 28%;
+        height: 28%;
+        background: #ffdf8c;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        box-shadow: inset 0 -2px 5px #bd8f4b, 0 0 0 2px #fbf3d5;
+        z-index: 2;
+      }
+
+      @keyframes gentleFloat {
+        0% { transform: translateY(0) rotate(0deg); }
+        100% { transform: translateY(-6px) rotate(2deg); }
+      }
+
+      /* kartu ucapan – vintage dan elegan */
+      .card {
+        position: absolute;
+        bottom: 100px;
+        width: 250px;
+        max-width: 70vw;
+        background: #fffef9;
+        background-image: radial-gradient(circle at 30% 40%, #ffe9e0 0%, transparent 40%);
+        padding: 24px 22px;
+        border-radius: 20px 20px 20px 5px;
+        box-shadow: 0 25px 40px -10px black, 0 0 0 1px #fadcd4 inset, 0 0 0 2px #ffffff80 inset;
+        z-index: 30;
+        transform: translateY(250px) scale(0.5) rotate(-6deg);
+        opacity: 0;
+        transition: transform 1.2s cubic-bezier(0.3, 1.2, 0.3, 1), opacity 0.7s ease;
+        font-family: 'Patrick Hand', cursive;
+        border: 1px solid #ecc6b5;
+        line-height: 1.5;
+        color: #37261e;
+        backdrop-filter: blur(2px);
+      }
+
+      .card.show {
+        transform: translateY(-160px) scale(1) rotate(1deg);
+        opacity: 1;
+      }
+
+      .card-header {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #b34e4e;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border-bottom: 2px dotted #f3bba3;
+        padding-bottom: 6px;
+      }
+
+      .typewriter-text {
+        font-size: 1.1rem;
+        word-break: break-word;
+        min-height: 4.5rem;
+        color: #4d3b31;
+      }
+
+      .typewriter-text::before {
+        content: '❀';
+        margin-right: 6px;
+        opacity: 0.4;
+      }
+
+      /* sparkle halus */
+      .sparkle {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: #fffbe6;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(2px) drop-shadow(0 0 6px #ffccee);
+        animation: sparkleMove 1s ease-out forwards;
+        z-index: 100;
+      }
+
+      @keyframes sparkleMove {
+        0% { opacity: 1; transform: scale(0.5) translate(0,0); }
+        100% { opacity: 0; transform: scale(1.8) translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); }
+      }
+
+      /* fallback bunga yang sudah berkumpul — tetap cantik */
+    </style>
+</head>
+<body>
+
+    <div id="hint">✨ sentuh layar, tebar bunga ✨</div>
+
+    <div class="bouquet-container" id="bouquet">
+        <div class="paper-wrapper"></div>
+        <div class="ribbon">
+            <div class="ribbon-center"></div>
+        </div>
+        <div class="card" id="messageCard">
+            <div class="card-header">untuk Maya <span style="font-size: 1.5rem;">🌸</span></div>
+            <div class="typewriter-text" id="typewriter"></div>
+        </div>
+    </div>
+
+    <script>
+      (function() {
+        const body = document.body;
+        const bouquet = document.getElementById('bouquet');
+        const hint = document.getElementById('hint');
+        const card = document.getElementById('messageCard');
+        const typewriterEl = document.getElementById('typewriter');
+
+        let flowerCount = 0;
+        const MAX_FLOWERS = 12;      // lebih sedikit tapi cukup manis
+        let isCardShown = false;
+        let animationFrame = null;
+
+        // palet warna pastel lebih lembut
+        const pastels = ['#fbb9c0', '#fdd9b5', '#c4e6d4', '#c3d5f2', '#f3c3d9', '#e1c9ff', '#fed0bb', '#cfbaf0'];
+
+        // membuat sparkle dengan arah acak (css variable)
+        function createSparkle(x, y) {
+          for (let i = 0; i < 6; i++) {
+            const sp = document.createElement('div');
+            sp.className = 'sparkle';
+            const dx = (Math.random() - 0.5) * 80;
+            const dy = (Math.random() - 0.5) * 80 - 20;
+            sp.style.left = x + 'px';
+            sp.style.top = y + 'px';
+            sp.style.setProperty('--dx', dx);
+            sp.style.setProperty('--dy', dy);
+            sp.style.background = `hsl(${20 + Math.random()*30}, 90%, 80%)`;
+            body.appendChild(sp);
+            setTimeout(() => sp.remove(), 1000);
+          }
+        }
+
+        // fungsi membuat bunga di titik klik
+        function createFlower(x, y) {
+          const flower = document.createElement('div');
+          flower.className = 'flower';
+          const color = pastels[Math.floor(Math.random() * pastels.length)];
+          flower.style.color = color;
+
+          // struktur bunga lebih 3d
+          flower.innerHTML = `
+            <div class="blossom">
+              <div class="petal"></div>
+              <div class="petal"></div>
+              <div class="petal"></div>
+              <div class="petal"></div>
+              <div class="flower-center"></div>
+            </div>
+          `;
+
+          // mulai dari posisi klik
+          flower.style.left = x + 'px';
+          flower.style.top = y + 'px';
+          flower.style.transform = `translate(-50%, -50%) scale(0.2)`;
+          flower.style.opacity = '0';
+          body.appendChild(flower);
+
+          // langsung muncul dengan scale
+          requestAnimationFrame(() => {
+            flower.style.transform = `translate(-50%, -50%) scale(1.1)`;
+            flower.style.opacity = '0.95';
+          });
+
+          createSparkle(x, y);
+
+          // setelah sebentar, bunga terbang ke buket
+          setTimeout(() => {
+            if (!flower.isConnected) return; // safeguard
+
+            const rect = bouquet.getBoundingClientRect();
+            if (rect.width === 0) return; // mungkin tidak terdeteksi
+
+            // target di sekitar mulut buket (random, biar penuh)
+            const offsetX = (Math.random() * 110) - 55;   // spread horizontal
+            const offsetY = (Math.random() * -160) - 80;  // naik ke atas kertas
+
+            const targetX = rect.left + rect.width/2 + offsetX;
+            const targetY = rect.top + rect.height - 70 + offsetY;  // sekitar pita
+
+            const rotate = (Math.random() * 50) - 25;
+
+            flower.style.transition = 'all 0.9s cubic-bezier(0.23, 1, 0.32, 1)';
+            flower.style.left = targetX + 'px';
+            flower.style.top = targetY + 'px';
+            flower.style.transform = `translate(-50%, -50%) scale(0.9) rotate(${rotate}deg)`;
+            flower.style.opacity = '1';
+
+            // setelah landing, kita biarkan menumpuk di buket
+            // bunga2 tidak dihapus, jadi buket makin penuh
+          }, 280); // delay terbang
+        }
+
+        // handler sentuh/klik
+        function handleTap(e) {
+          if (isCardShown) return;
+
+          e.preventDefault();   // mencegah zoom / scroll
+          let clientX, clientY;
+
+          if (e.touches) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+          } else {
+            clientX = e.clientX;
+            clientY = e.clientY;
+          }
+
+          createFlower(clientX, clientY);
+          flowerCount++;
+
+          // update hint yang manis
+          if (flowerCount === 1) {
+            hint.innerText = '🌼 satu ... kumpulkan lagi';
+          } else if (flowerCount === 4) {
+            hint.innerText = '🌸 hampir setengah!';
+          } else if (flowerCount === 8) {
+            hint.innerText = '🌷 sedikit lagi..';
+          } else if (flowerCount === 11) {
+            hint.innerText = '💌 satu sentuhan terakhir';
+          }
+
+          if (flowerCount >= MAX_FLOWERS && !isCardShown) {
+            isCardShown = true;
+            hint.style.opacity = '0';
+            setTimeout(() => {
+              hint.style.display = 'none';
+            }, 400);
+            setTimeout(revealCard, 700);
+          }
+        }
+
+        // kartu muncul + mesin tik
+        function revealCard() {
+          card.classList.add('show');
+
+          const message = "halo kids, met valentine! maap telat ngucapin. semoga selalu sehat dan suka sama bunga2 sederhana ini. 🌿";
+          let i = 0;
+
+          // kosongkan dulu
+          typewriterEl.innerHTML = '';
+
+          function typing() {
+            if (i < message.length) {
+              typewriterEl.innerHTML += message.charAt(i);
+              i++;
+              setTimeout(typing, 55);
+            } else {
+              // tambah sparkle kecil di kartu
+              for (let s=0; s<8; s++) {
+                setTimeout(() => {
+                  const rect = card.getBoundingClientRect();
+                  if (rect.width) {
+                    createSparkle(rect.left + rect.width/2 + (Math.random()-0.5)*80, rect.top + 30);
+                  }
+                }, s*80);
+              }
+            }
+          }
+          setTimeout(typing, 500);
+        }
+
+        // event listeners (touch & mouse)
+        body.addEventListener('click', handleTap);
+        body.addEventListener('touchstart', handleTap, { passive: false });
+
+        // sedikit efek sambutan: satu bunga langsung saat halaman dibuka? biar manis
+        window.addEventListener('load', () => {
+          setTimeout(() => {
+            if (!isCardShown && flowerCount === 0) {
+              // simulasi bunga di tengah layar
+              createFlower(window.innerWidth/2, window.innerHeight/2);
+              flowerCount++;
+              hint.innerText = '💕 nah, gitu... kumpulin lagi';
+            }
+          }, 300);
+        });
+
+        // bersihkan jika perlu
+      })();
+    </script>
+</body>
+</html>
